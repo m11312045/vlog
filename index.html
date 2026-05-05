@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA 測試</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        button { margin: 10px; padding: 15px; width: 200px; border-radius: 8px; border: none; background: #007AFF; color: white; font-size: 16px; }
+        #preview { width: 100%; max-width: 300px; margin-top: 20px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <h2>PWA 功能測試</h2>
+
+    <!-- 相機與相簿：在 iOS 中，input file 可以同時觸發這兩個功能 -->
+    <button onclick="document.getElementById('fileInput').click()">開啟相機/相簿</button>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="previewImage(event)">
+
+    <!-- 通知功能 -->
+    <button onclick="requestNotification()">開啟訊息通知</button>
+
+    <img id="preview" src="" alt="預覽畫面" />
+
+    <script>
+        // 1. 註冊 Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+
+        // 2. 處理圖片預覽
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const output = document.getElementById('preview');
+                output.src = reader.result;
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // 3. 請求通知權限 (iOS 16.4+ 必須先「加入主畫面」才能成功)
+        async function requestNotification() {
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                alert('通知權限已開啟！');
+                new Notification("測試通知", { body: "這是一則來自 PWA 的訊息" });
+            } else {
+                alert('請確認是否已將此網頁「加入主畫面」，否則無法開啟通知。');
+            }
+        }
+    </script>
+</body>
+</html>
